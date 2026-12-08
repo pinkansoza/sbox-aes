@@ -298,7 +298,7 @@ ANGGOTA = [
 
 st.set_page_config(page_title="AES + S-box Custom", layout="wide")
 st.title("S-box Hasil Optimasi (GA Hibrid) dan Demo AES-128 CBC")
-st.caption("UAS Kriptografi. S-box dibangun dengan GA hibrid (matriks affine + konstanta di atas fungsi invers GF(2^8)).")
+st.caption("Project Kriptografi. S-box dibangun dengan GA hibrid (matriks affine + konstanta di atas fungsi invers GF(2^8)).")
 
 SBOX, INV_SBOX = load_sbox()
 AES_STD = make_aes_sbox()
@@ -383,7 +383,7 @@ with tab_txt:
     key_t = t1.text_input("Kunci AES-128 (32 hex)", "000102030405060708090a0b0c0d0e0f", key="t_key")
     iv_t = t2.text_input("IV (32 hex)", "6465666768696a6b6c6d6e6f70717273"[:32], key="t_iv")
     sb_t = st.radio("S-box", ["Custom (hasil GA)", "AES standar"], horizontal=True, key="t_sb")
-    plain = st.text_area("Teks asli", "Halo, ini pesan rahasia untuk UAS Kriptografi.", key="t_plain")
+    plain = st.text_area("Teks asli", "Halo, ini pesan rahasia untuk Project Kriptografi.", key="t_plain")
     if st.button("Enkripsi dan dekripsi teks", type="primary", key="t_go"):
         kb = parse_hex(key_t, 16, "Kunci"); ivb = parse_hex(iv_t, 16, "IV")
         pb = np.frombuffer(plain.encode("utf-8"), dtype=np.uint8)
