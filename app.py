@@ -287,12 +287,44 @@ def to_png(arr):
     buf = io.BytesIO(); Image.fromarray(arr).save(buf, format="PNG"); return buf.getvalue()
 
 # ---------------------------------------------------------------------
+# ===== ISI DATA KELOMPOK DI SINI (nama, NIM) =====
+ANGGOTA = [
+    ("Pinkan Sofia Zahra", "2404130037"),
+    ("M. Ammar Yusuf Habibi", "2404130074"),
+    ("Dea Maysa Pramaysty", "2404130119"),
+    ("Manda Sari", "4611421016"),
+]
+# ==================================================
+
 st.set_page_config(page_title="AES + S-box Custom", layout="wide")
 st.title("S-box Hasil Optimasi (GA Hibrid) dan Demo AES-128 CBC")
 st.caption("UAS Kriptografi. S-box dibangun dengan GA hibrid (matriks affine + konstanta di atas fungsi invers GF(2^8)).")
 
 SBOX, INV_SBOX = load_sbox()
 AES_STD = make_aes_sbox()
+
+def fixed_points(S):
+    S = list(S)
+    return sum(1 for x in range(256) if S[x] == x), sum(1 for x in range(256) if S[x] == x ^ 255)
+
+with st.sidebar:
+    st.header("S-box GA Hibrid + AES")
+    st.caption("S-box = A * inv(x) + c di GF(2^8). Matriks affine invertible A dicari dengan algoritma genetika "
+               "(fitness: SAC dan BIC-SAC). NL, LAP, dan DAP mengikuti struktur fungsi invers, sehingga sama dengan AES.")
+    _mc, _ma = sbox_metrics(tuple(SBOX)), sbox_metrics(tuple(AES_STD))
+    st.metric("NL", int(_mc["NL"]), delta=f"{int(_mc['NL']) - int(_ma['NL']):+d} vs AES", delta_color="off")
+    st.metric("SAC", f"{_mc['SAC']:.5f}",
+              delta=f"simpangan {abs(_mc['SAC'] - 0.5):.5f} (AES {abs(_ma['SAC'] - 0.5):.5f})", delta_color="off")
+    st.metric("BIC-SAC", f"{_mc['BIC_SAC']:.5f}",
+              delta=f"simpangan {abs(_mc['BIC_SAC'] - 0.5):.5f} (AES {abs(_ma['BIC_SAC'] - 0.5):.5f})", delta_color="off")
+    _du, _dua = int(round(_mc["DAP"] * 256)), int(round(_ma["DAP"] * 256))
+    _fp, _fpa = fixed_points(SBOX)[0], fixed_points(AES_STD)[0]
+    st.metric("DU / titik tetap", f"{_du} / {_fp}", delta=f"AES: {_dua} / {_fpa}", delta_color="off")
+    st.divider()
+    st.markdown("**Kelompok**")
+    for _n, _nim in ANGGOTA:
+        st.caption(f"{_n} ({_nim})")
+
 
 tab_pipe, tab_sbox, tab_txt, tab_img, tab_about = st.tabs(["1. Pipeline & Benchmark", "2. Evaluasi & Inspeksi S-box", "3. Demo Enkripsi Teks (AES-128 CBC)", "4. Demo Enkripsi Gambar (AES-128 CBC)", "Tentang"])
 
